@@ -63,7 +63,6 @@ window.home_details = {
       summary.textContent = item.description || "";
     }
     $(`#${home.id} .details .info`).append(buttons);
-    home_details.loadScore(item);
     home_details.loadSimilar(item);
 
     if (item.type === "movie") {
@@ -207,13 +206,14 @@ window.home_details = {
       var candidates = [row, row && row.panel];
       for (var j = 0; j < candidates.length; j++) {
         var source = candidates[j];
-        if (!source || !source.rating || typeof source.rating !== "object") {
+        if (!source || !source.rating) {
           continue;
         }
-        if (source.rating.average == null || source.rating.average === "") {
+        var average = typeof source.rating === "number" ? source.rating : source.rating.average;
+        if (average == null || average === "") {
           continue;
         }
-        var value = Number(source.rating.average);
+        var value = Number(average);
         if (!isFinite(value) || value <= 0 || value > 5) {
           continue;
         }
@@ -223,37 +223,7 @@ window.home_details = {
     return "";
   },
 
-  loadScore: function (item) {
-    home_details.scoreRequest = (home_details.scoreRequest || 0) + 1;
-    var scoreRequest = home_details.scoreRequest;
-    var ready = home_details.audienceScore(item);
-    if (ready) {
-      home_details.showScore(ready);
-      return;
-    }
-    if (!item || !item.id) {
-      return;
-    }
-    service.object({
-      data: item.id,
-      success: function (response) {
-        if (scoreRequest !== home_details.scoreRequest) {
-          return;
-        }
-        if (main.state !== home_details.id) {
-          return;
-        }
-        home_details.showScore(home_details.audienceScore(response));
-      },
-      error: function (error) {
-        console.log(error);
-      },
-    });
-  },
 
-  showScore: function (label) {
-    home.placeScore(label);
-  },
 
   similarList: function (payload, seriesId) {
     var list = [];

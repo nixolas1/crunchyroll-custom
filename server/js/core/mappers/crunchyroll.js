@@ -10,12 +10,12 @@ window.mapper = {
     if (!meta) {
       return facts;
     }
-    var count = meta.episode_count;
-    if (typeof count === "string" && /^[0-9]+$/.test(count)) {
-      count = Number(count);
-    }
-    if (typeof count === "number" && isFinite(count) && count > 0) {
-      facts.episodeCount = count;
+    var episodes = Number(meta.episode_count);
+    var seasons = Number(meta.season_count);
+    if (Number.isInteger(episodes) && episodes > 0) facts.episodeCount = episodes;
+    if (Number.isInteger(seasons) && seasons > 0) facts.seasonCount = seasons;
+    if (Array.isArray(meta.tenant_categories) && meta.tenant_categories.length) {
+      facts.genres = meta.tenant_categories;
     }
     if (meta.is_simulcast === true) {
       facts.status = "STREAMING";
@@ -44,6 +44,8 @@ window.mapper = {
       title: panel.title,
       description: panel.description,
       type: panel.type,
+      rating: panel.rating,
+      seriesId: panel.episode_metadata && panel.episode_metadata.series_id,
       background: mapper.preventImageErrorTest(function () {
         return (
           mapper.wideStill(panel.images) ||
@@ -51,12 +53,7 @@ window.mapper = {
         );
       }, panel.id),
     };
-    if (facts.episodeCount) {
-      bannerItem.episodeCount = facts.episodeCount;
-    }
-    if (facts.status) {
-      bannerItem.status = facts.status;
-    }
+    Object.assign(bannerItem, facts);
 
     home.data.main = {
       banner: bannerItem,
@@ -203,6 +200,7 @@ window.mapper = {
         id: chosen.id,
         title: chosen.title,
         number: chosen.season_number,
+        episodeCount: Number(chosen.number_of_episodes || chosen.episode_count) || 0,
       };
     });
   },
@@ -736,6 +734,7 @@ window.mapper = {
 
     var mapped = {
       id,
+      rating: item.rating,
       display,
       duration,
       playhead,
@@ -761,12 +760,7 @@ window.mapper = {
         mapped.durationSeconds = durationSeconds;
       }
     }
-    if (facts.episodeCount) {
-      mapped.episodeCount = facts.episodeCount;
-    }
-    if (facts.status) {
-      mapped.status = facts.status;
-    }
+    Object.assign(mapped, facts);
     return mapped;
   },
 

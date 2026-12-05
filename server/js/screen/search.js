@@ -608,6 +608,7 @@ window.search = {
       background: media.bannerImage || poster,
       poster: poster,
       categories: names,
+      genres: media.genres || [],
       year: media.startDate && Number(media.startDate.year) || 0,
       rating: null,
       dubbed: null,

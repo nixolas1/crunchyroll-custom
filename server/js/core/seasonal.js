@@ -14,7 +14,7 @@ window.seasonal = {
       Page(page:$page,perPage:50){pageInfo{hasNextPage}
         media(type:ANIME,format_in:[TV,TV_SHORT,ONA],countryOfOrigin:JP,isAdult:false,
           season:$season,seasonYear:$year,status_in:[RELEASING,FINISHED],sort:POPULARITY_DESC){
-          title{english romaji} description coverImage{large} bannerImage externalLinks{url}
+          title{english romaji} description coverImage{large} bannerImage genres externalLinks{url}
           relations{edges{relationType node{type format}}}
         }
       }

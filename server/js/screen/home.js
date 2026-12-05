@@ -288,32 +288,52 @@ window.home = {
     if (summary) {
       summary.textContent = home.firstSentence(item.description);
     }
-    if (!meta) {
-      return;
+    if (!meta && summary) {
+      meta = document.createElement("div");
+      meta.className = "meta";
+      summary.parentNode.insertBefore(meta, summary);
     }
-    while (meta.firstChild) {
-      meta.removeChild(meta.firstChild);
-    }
-    var count = item.episodeCount;
-    if (typeof count === "number" && isFinite(count) && count > 0) {
-      var word = translate.go("home.details.episodes");
-      if (count === 1 && word === "Episodes") {
-        word = "Episode";
+    if (!meta) return;
+    var seriesId = item.seriesId || item.id;
+    function paint() {
+      meta.textContent = "";
+      function label(value, css) {
+        if (!value) return;
+        var span = document.createElement("span");
+        span.className = css;
+        span.textContent = value;
+        meta.appendChild(span);
       }
-      var countEl = document.createElement("span");
-      countEl.className = "count";
-      countEl.textContent = count + " " + word;
-      meta.appendChild(countEl);
+      var seasons = item.seasonCount;
+      var episodes = item.episodeCount;
+      label(seasons && seasons + (seasons === 1 ? " season" : " seasons"), "seasons");
+      label(episodes && episodes + (episodes === 1 ? " episode" : " episodes"), "count");
+      label(home.lengthById && home.lengthById[seriesId] && home.lengthById[seriesId] + " min", "runtime");
+      var genres = item.genres || (item.source !== "anilist" && item.categories) || [];
+      label(genres.filter(function (genre) { return typeof genre === "string"; })
+        .slice(0, 3).map(function (genre) { return genre.replace(/[_-]/g, " "); }).join(" · "), "genres");
+      label(item.status && "[" + item.status + "]", "status");
+      home.placeScore(home_details.audienceScore(item));
     }
-    if (item.status === "STREAMING" || item.status === "COMPLETE") {
-      var statusEl = document.createElement("span");
-      statusEl.className = "status";
-      statusEl.textContent = "[" + item.status + "]";
-      meta.appendChild(statusEl);
+    var token = home.scoreToken = (home.scoreToken || 0) + 1;
+    paint();
+    home.seriesLength(item, seriesId, function () {
+      if (home.scoreToken === token) paint();
+    });
+    if (seriesId && !item.heroLoaded) {
+      service.object({
+        data: seriesId,
+        success: function (response) {
+          var row = response && response.data && response.data[0];
+          if (!row) return;
+          var panel = row.panel || row;
+          Object.assign(item, mapper.seriesFacts(panel));
+          if (panel.rating) item.rating = panel.rating;
+          item.heroLoaded = true;
+          if (home.scoreToken === token) paint();
+        },
+      });
     }
-    home.heroId = item.id || "";
-    home.seriesLength(item);
-    home.loadHeroScore(item);
   },
 
   shelfTitle: function (row) {
@@ -323,35 +343,6 @@ window.home = {
       return "Crunchyroll recommendations";
     }
     return title;
-  },
-
-  loadHeroScore: function (item) {
-    var token = (home.scoreToken || 0) + 1;
-    home.scoreToken = token;
-    var info = document.querySelector("#" + home.id + " .details .info");
-    var existing = info && info.querySelector(".rating");
-    if (existing) existing.remove();
-    if (!item || !item.id || !window.home_details) return;
-    var ready = home_details.audienceScore(item);
-    if (ready) {
-      home.paintHeroScore(ready, token);
-      return;
-    }
-    service.object({
-      data: item.id,
-      success: function (response) {
-        if (token !== home.scoreToken) return;
-        home.paintHeroScore(home_details.audienceScore(response), token);
-      },
-      error: function (error) {
-        console.log(error);
-      },
-    });
-  },
-
-  paintHeroScore: function (label, token) {
-    if (token !== home.scoreToken || !label) return;
-    home.placeScore(label);
   },
 
   placeScore: function (label) {
@@ -371,23 +362,19 @@ window.home = {
     text.textContent = label;
     node.appendChild(icon);
     node.appendChild(text);
-    meta.appendChild(node);
+    meta.insertBefore(node, meta.firstChild);
   },
 
   // Most common episode length for this series, in whole minutes.
   // The series record has a count and no runtime, so the first season supplies it.
-  seriesLength: function (item) {
-    if (!item || !item.id || item.type === "movie" || item.type === "episode") {
+  seriesLength: function (item, seriesId, paint) {
+    if (!seriesId || item.type === "movie" || item.type === "movie_listing") {
       return;
     }
-    var cached = home.lengthById && home.lengthById[item.id];
-    if (cached) {
-      home.paintLength(item.id, cached);
-      return;
-    }
+    var cached = home.lengthById && home.lengthById[seriesId];
+    if (cached && item.seasonCount) return;
     var token = (home.lengthToken || 0) + 1;
     home.lengthToken = token;
-    var seriesId = item.id;
     service.seasons({
       data: { id: seriesId },
       success: function (response) {
@@ -403,6 +390,14 @@ window.home = {
         if (!seasons.length || !seasons[0].id) {
           return;
         }
+        if (!item.episodeCount && seasons.every(function (season) { return season.episodeCount > 0; })) {
+          item.episodeCount = seasons.reduce(function (sum, season) { return sum + season.episodeCount; }, 0);
+        }
+        if (!item.seasonCount) {
+          item.seasonCount = seasons.length;
+        }
+        paint();
+        if (cached) return;
         service.episodes({
           data: { id: seasons[0].id },
           success: function (episodeResponse) {
@@ -417,10 +412,12 @@ window.home = {
               home.lengthById = {};
             }
             home.lengthById[seriesId] = minutes;
-            home.paintLength(seriesId, minutes);
+            paint();
           },
+          error: function () {},
         });
       },
+      error: function () {},
     });
   },
 
@@ -441,20 +438,6 @@ window.home = {
       }
     });
     return best;
-  },
-
-  paintLength: function (seriesId, minutes) {
-    if (home.heroId !== seriesId) {
-      return;
-    }
-    var root = document.getElementById(home.id);
-    var countEl = root && root.querySelector(".details .info .meta .count");
-    if (!countEl) {
-      return;
-    }
-    var base = countEl.getAttribute("data-base") || countEl.textContent;
-    countEl.setAttribute("data-base", base);
-    countEl.textContent = base + " · " + minutes + " min";
   },
 
   syncSave: function (item) {
