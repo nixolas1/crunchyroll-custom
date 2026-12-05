@@ -22,6 +22,9 @@ window.home = {
     home_element.id = home.id;
 
     var lists = home.data.main.lists;
+    var startOnContinue = !home.fromCategory.state && localShelves.isContinueRow(lists[0]) && lists[0].items.length > 0;
+    if (startOnContinue) home.data.main.banner = lists[0].items[0];
+    home.position = startOnContinue ? 1 : 0;
     var period = seasonal.period(new Date());
     var catalog = home.fromCategory.state ? null : seasonal.snapshot(period);
     if (catalog) lists.splice(1, 0, ...catalog.rows);
@@ -34,7 +37,7 @@ window.home = {
           ? `<div class="browse-back"><span></span><p>${home.fromCategory.title}</p></div>`
           : ""
       }
-      <div class="details full">
+      <div class="details${startOnContinue ? "" : " full"}">
         <div class="background">
           <img class="banner-layer shown" src="${home.data.main.banner.background}" alt="">
         </div>
@@ -87,6 +90,7 @@ window.home = {
 
     var rails = $(`#${home.id} .rows .row-content`);
     if (rails.length) {
+      if (startOnContinue) rails[0].classList.add("selected");
       home.scrollRows(0);
       rails[0].slick.slickGoTo(0);
     }

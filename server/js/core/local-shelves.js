@@ -92,14 +92,17 @@ window.localShelves = {
     return fresh.concat(done);
   },
 
+  isContinueRow: function (row) {
+    return !!row && (row.responseType === "history" || /continue/i.test(row.title || ""));
+  },
+
   // Continue Watching, then NEET, Top Picks and favorites. Everything else
   // keeps the order it already had.
   orderHome: function (lists) {
     var ranked = (lists || []).map(function (row, index) {
       var title = String((row && row.title) || "").toLowerCase();
-      var type = String((row && row.responseType) || "");
       var rank = 4;
-      if (type === "history" || title.indexOf("continue") !== -1) {
+      if (localShelves.isContinueRow(row)) {
         rank = -1;
       } else if (title.indexOf("neet") !== -1) {
         rank = 0;
