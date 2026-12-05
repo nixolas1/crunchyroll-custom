@@ -92,21 +92,21 @@ window.localShelves = {
     return fresh.concat(done);
   },
 
-  // NEET, Top Picks, favorites, then Continue Watching. Everything else
+  // Continue Watching, then NEET, Top Picks and favorites. Everything else
   // keeps the order it already had.
   orderHome: function (lists) {
     var ranked = (lists || []).map(function (row, index) {
       var title = String((row && row.title) || "").toLowerCase();
       var type = String((row && row.responseType) || "");
       var rank = 4;
-      if (title.indexOf("neet") !== -1) {
+      if (type === "history" || title.indexOf("continue") !== -1) {
+        rank = -1;
+      } else if (title.indexOf("neet") !== -1) {
         rank = 0;
       } else if (title.indexOf("top pick") !== -1) {
         rank = 1;
       } else if (title.indexOf("fav") !== -1) {
         rank = 2;
-      } else if (title.indexOf("continue") !== -1 || type === "history") {
-        rank = 3;
       }
       return { row: row, rank: rank, index: index };
     });
