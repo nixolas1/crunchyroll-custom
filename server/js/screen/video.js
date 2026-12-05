@@ -74,6 +74,7 @@ window.video = {
     spinner: null,
     transport: null,
     still: null,
+    recap: null,
     resumeNote: null,
     osd: {
       object: null,
@@ -436,6 +437,7 @@ window.video = {
   },
 
   finishDestroy: function () {
+    clearTimeout(video.timers.recap);
     clearTimeout(video.timers.pulse);
     clearTimeout(video.timers.spinner);
     clearTimeout(video.timers.transport);
@@ -959,6 +961,8 @@ window.video = {
       return;
     }
     var match = video.skipAt(time);
+    if (match && match.id === "recap" && video.skipKind === "recap") return;
+    clearTimeout(video.timers.recap);
     if (!match) {
       var wasFocused = video.skipFocus;
       Object.keys(video.skipWindows || {}).forEach(function (id) {
@@ -980,7 +984,14 @@ window.video = {
       label.textContent = video.skipLabel(match.id);
     }
     $("#skip-intro").show();
-
+    if (match.id === "recap") {
+      video.timers.recap = setTimeout(function () {
+        if (video.skipKind !== "recap" || video.skipWindows.recap !== match.segment) return;
+        match.segment.state = false;
+        $("#skip-intro").hide();
+        if (video.skipFocus) video.releaseSkipFocus();
+      }, 5000);
+    }
   },
 
   setAudios: function () {
