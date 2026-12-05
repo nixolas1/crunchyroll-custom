@@ -21,16 +21,11 @@ window.home = {
     var home_element = document.createElement("div");
     home_element.id = home.id;
 
-    var poster_items = ``;
-    home.data.main.lists.forEach((element, index) => {
-      if (element.items.length > 0) {
-        poster_items += `
-      <div class="row">
-        <div class="row-title">${home.shelfTitle(element)}</div>
-        <div class="row-content ${element.items[0].display}">`;
-        poster_items += `</div></div>`;
-      }
-    });
+    var lists = home.data.main.lists;
+    var period = seasonal.period(new Date());
+    var catalog = home.fromCategory.state ? null : seasonal.snapshot(period);
+    if (catalog) lists.splice(1, 0, ...catalog.rows);
+    var poster_items = lists.map(home.rowMarkup).join("");
 
     home_element.innerHTML = `
     <div class="content">
@@ -74,6 +69,22 @@ window.home = {
 
     document.body.appendChild(home_element);
 
+    if (!home.fromCategory.state && (!catalog || Date.now() - catalog.updated > 86400000)) {
+      seasonal.load(period).then(function (fresh) {
+        // A populated page keeps its ordering and focus until its next rebuild.
+        if (catalog || home.data.main === null || home.data.main.lists !== lists) return;
+        var track = home_element.querySelector(".rows-track");
+        var index = Math.max(1, home.position);
+        index = Math.min(index, lists.length);
+        var anchor = track.children[index];
+        lists.splice(index, 0, ...fresh.rows);
+        var markup = fresh.rows.map(home.rowMarkup).join("");
+        if (anchor) anchor.insertAdjacentHTML("beforebegin", markup);
+        else track.insertAdjacentHTML("beforeend", markup);
+        if (main.state === home.id && !index) home.scrollRows(0);
+      }).catch(function () { /* Home remains usable with the available shelves. */ });
+    }
+
     var rails = $(`#${home.id} .rows .row-content`);
     if (rails.length) {
       home.scrollRows(0);
@@ -90,6 +101,12 @@ window.home = {
       console.log(error);
     }
     changelog.init();
+  },
+
+  rowMarkup: function (row) {
+    if (!row.items.length) return "";
+    return `<div class="row"><div class="row-title">${home.shelfTitle(row)}</div>
+      <div class="row-content ${row.items[0].display}"></div></div>`;
   },
 
   destroy: function () {
