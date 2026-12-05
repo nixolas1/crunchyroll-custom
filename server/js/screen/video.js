@@ -74,7 +74,7 @@ window.video = {
     spinner: null,
     transport: null,
     still: null,
-    recap: null,
+    skipPrompt: null,
     resumeNote: null,
     osd: {
       object: null,
@@ -437,7 +437,7 @@ window.video = {
   },
 
   finishDestroy: function () {
-    clearTimeout(video.timers.recap);
+    clearTimeout(video.timers.skipPrompt);
     clearTimeout(video.timers.pulse);
     clearTimeout(video.timers.spinner);
     clearTimeout(video.timers.transport);
@@ -574,6 +574,15 @@ window.video = {
         }
         break;
       case tvKey.KEY_UP:
+        if (!video.option && !video.skipFocus) {
+          var time = video.playbackTime();
+          var active = video.skipAt(time);
+          if (active && video.isTimedPrompt(active.id)) {
+            video.showSkip(time, true);
+            video.focusSkip();
+            break;
+          }
+        }
         if (!video.option) {
           video.clearSkipFocus();
           $("#setting-options .player-icon").removeClass("selected")
@@ -955,14 +964,18 @@ window.video = {
     return true;
   },
 
-  showSkip: function (time) {
+  isTimedPrompt: function (kind) {
+    return kind === "recap" || kind === "intro";
+  },
+
+  showSkip: function (time, reveal) {
     var button = document.getElementById("skip-intro");
     if (!button) {
       return;
     }
     var match = video.skipAt(time);
-    if (match && match.id === "recap" && video.skipKind === "recap") return;
-    clearTimeout(video.timers.recap);
+    if (match && match.id === video.skipKind && !reveal) return;
+    clearTimeout(video.timers.skipPrompt);
     if (!match) {
       var wasFocused = video.skipFocus;
       Object.keys(video.skipWindows || {}).forEach(function (id) {
@@ -984,9 +997,9 @@ window.video = {
       label.textContent = video.skipLabel(match.id);
     }
     $("#skip-intro").show();
-    if (match.id === "recap") {
-      video.timers.recap = setTimeout(function () {
-        if (video.skipKind !== "recap" || video.skipWindows.recap !== match.segment) return;
+    if (video.isTimedPrompt(match.id)) {
+      video.timers.skipPrompt = setTimeout(function () {
+        if (video.skipKind !== match.id || video.skipWindows[match.id] !== match.segment) return;
         match.segment.state = false;
         $("#skip-intro").hide();
         if (video.skipFocus) video.releaseSkipFocus();
@@ -1908,7 +1921,7 @@ window.video = {
     video.lastTime = time;
     video.syncNextCard(time, seeked);
 
-    video.showSkip(time, seeked);
+    video.showSkip(time);
     var knob = bar && bar.querySelector(".knob");
     if (knob) {
       var barWidth = bar.clientWidth;
