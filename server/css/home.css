@@ -683,9 +683,10 @@ body.home_details-screen #home-screen .home_details-screen_buttons {
 }
 
 .home_details-screen.home_details-screen_buttons a {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
   color: #fff;
-  font-size: 25px;
-  padding: 20px;
   border: 2px solid transparent;
   border-radius: 5px;
   padding: 15px 40px;
@@ -696,6 +697,9 @@ body.home_details-screen #home-screen .home_details-screen_buttons {
 }
 
 .home_details-screen.home_details-screen_buttons a i {
+  width: 1em;
+  text-align: center;
+  line-height: 1;
   margin-right: 20px;
 }
 
@@ -717,9 +721,9 @@ body.home_details-screen #home-screen .home_details-screen_buttons {
 }
 
 .home_details-screen.home_details-screen_buttons a.played span {
-  background: rgba(255, 255, 255, 0.3);
-  height: 100%;
-  width: attr(percent px);
+  background: var(--color-accent);
+  height: 3px;
+  max-width: 100%;
   position: absolute;
   left: 0;
   bottom: 0;
@@ -758,8 +762,8 @@ body.with-episodes #home-screen .content .details.full .info {
 }
 .episode-art {
   position: relative;
-  width: 116px;
-  height: 65px;
+  width: 208px;
+  height: 117px;
   flex-shrink: 0;
   margin-right: 16px;
 }

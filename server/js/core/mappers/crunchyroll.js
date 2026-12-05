@@ -308,9 +308,11 @@ window.mapper = {
       season_number: episode.season_number || 0,
       seriesId: episode.series_id || "",
       background: mapper.preventImageErrorTest(function () {
-        return episode.images.thumbnail
-          ? episode.images.thumbnail[0][1].source
-          : "";
+        var sizes = (episode.images && episode.images.thumbnail && episode.images.thumbnail[0]) || [];
+        var choices = sizes.filter(function (size) { return size.source; })
+          .sort(function (a, b) { return a.width - b.width; });
+        var image = choices.find(function (size) { return size.width >= 208; }) || choices[choices.length - 1];
+        return image ? image.source : "";
       }, episode.id),
       stream: episode.__links__.streams
         ? episode.__links__.streams.href.substr(
