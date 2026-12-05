@@ -875,3 +875,13 @@ body.has-similar #home-screen .logo-fixed { display: none; }
   font-weight: 600;
   white-space: normal;
 }
+
+.episode-up-next {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #ff994f;
+  color: #17100a;
+  font-weight: 700;
+}

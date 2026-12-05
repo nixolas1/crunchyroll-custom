@@ -17,8 +17,39 @@ window.home_episodes = {
     var picking = false;
     var generation = 0;
     var failure = false;
-    var panel = home_episodes.panel = { root: root, focused: false, key: key, focus: focus };
+    var navigated = false;
+    var target = home_details.data.continue;
+    var panel = home_episodes.panel = { root: root, focused: false, key: key, focus: focus, setTarget: setTarget };
     function current() { return home_episodes.panel === panel; }
+
+    function targetIndex() {
+      if (!target || target.fullyWatched) return -1;
+      var index = episodes.findIndex(function (e) { return e.id === target.id; });
+      if (index < 0 && target.episode_number > 0) {
+        index = episodes.findIndex(function (e) {
+          return Number(e.season_number) === Number(target.season_number) &&
+            Number(e.episode_number) === Number(target.episode_number);
+        });
+      }
+      return index >= 0 && !episodes[index].fullyWatched ? index : -1;
+    }
+
+    function setTarget(next) {
+      if (!current()) return;
+      target = next;
+      if (!seasons.length || failure) return;
+      if (!navigated && target && !target.fullyWatched) {
+        var season = seasons.findIndex(function (s) { return Number(s.number) === Number(target.season_number); });
+        if (season >= 0 && season !== seasonIndex) {
+          seasonIndex = season;
+          loadSeason();
+          return;
+        }
+        var index = targetIndex();
+        if (index >= 0) cursor = index;
+      }
+      if (episodes.length) render();
+    }
 
     function loadSeasons() {
       failure = false;
@@ -28,7 +59,7 @@ window.home_episodes = {
         if (!current()) return;
         seasons = mapper.seasons(response);
         if (!seasons.length) { failed(); return; }
-        var resume = home_details.data.continue || item;
+        var resume = target || item;
         seasonIndex = Math.max(0, seasons.findIndex(function (s) { return Number(s.number) === Number(resume.season_number); }));
         loadSeason(resume.episode_number);
       }, error: failed });
@@ -54,6 +85,8 @@ window.home_episodes = {
           if (!current() || request !== generation) return;
           episodes = items;
           cursor = Math.max(0, items.findIndex(function (e) { return resumeNumber && e.episode_number === resumeNumber; }));
+          var next = targetIndex();
+          if (!navigated && next >= 0) cursor = next;
           render();
         });
       }, error: function () { if (request === generation) failed(); } });
@@ -63,6 +96,7 @@ window.home_episodes = {
       list.textContent = "";
       var items = picking ? seasons : episodes;
       if (!items.length) list.textContent = "No episodes available";
+      var next = picking ? -1 : targetIndex();
       var start = Math.max(0, Math.min(cursor - 1, items.length - 4));
       for (var i = start; i < Math.min(items.length, start + 4); i++) {
         var entry = items[i];
@@ -81,6 +115,12 @@ window.home_episodes = {
           var copy = document.createElement("div");
           var meta = document.createElement("small");
           meta.textContent = "E" + entry.episode_number + (entry.duration ? " · " + entry.duration + " min" : "") + (entry.fullyWatched ? " · Watched" : "");
+          if (i === next) {
+            var badge = document.createElement("span");
+            badge.className = "episode-up-next";
+            badge.textContent = "Up next";
+            meta.appendChild(badge);
+          }
           var title = document.createElement("strong");
           title.textContent = entry.title;
           copy.appendChild(meta);
@@ -99,6 +139,7 @@ window.home_episodes = {
     }
 
     function key(code) {
+      navigated = true;
       if (code === tvKey.KEY_LEFT || code === tvKey.IS_KEY_BACK(code)) {
         if (picking) loadSeason();
         else focus(false);
@@ -121,6 +162,11 @@ window.home_episodes = {
       }
     }
     loadSeasons();
+    if (item.episodeId) {
+      service.continue({ data: { ids: item.seriesId || item.id }, success: function (response) {
+        if (current() && response && response.data && response.data[0]) setTarget(mapper.continue(response));
+      }, error: function () { /* Keep the saved resume target when offline. */ } });
+    }
   },
 
   destroy: function () {

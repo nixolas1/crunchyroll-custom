@@ -94,6 +94,7 @@ window.home_details = {
           success: function (response) {
             loading.end();
             try {
+              if (home_details.data.this !== item) return;
               home_details.showContinue(mapper.continue(response));
             } catch (error) {
               console.log(error);
@@ -168,6 +169,7 @@ window.home_details = {
       return;
     }
     home_details.data.continue = item;
+    if (home_episodes.panel) home_episodes.panel.setTarget(item);
     var percent = Number(item.played);
     if (!isFinite(percent) || percent < 0) {
       percent = 0;
