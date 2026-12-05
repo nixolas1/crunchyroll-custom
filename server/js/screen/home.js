@@ -315,16 +315,24 @@ window.home = {
     }
     if (!meta) return;
     shelf.swapBanner(root, item);
-    var info = meta.parentNode;
+    meta.textContent = "";
+    var fields = {};
+    ["rating", "seasons", "count", "runtime", "genres", "status"].forEach(function (name) {
+      var field = document.createElement("span");
+      field.className = name;
+      meta.appendChild(field);
+      fields[name] = field;
+    });
+    var star = document.createElement("i");
+    star.className = "fa-solid fa-star";
+    star.setAttribute("aria-hidden", "true");
+    var score = document.createElement("span");
+    fields.rating.appendChild(star);
+    fields.rating.appendChild(score);
     var seriesId = item.seriesId || item.id;
     function paint() {
-      meta.textContent = "";
-      function label(value, css) {
-        if (!value) return;
-        var span = document.createElement("span");
-        span.className = css;
-        span.textContent = value;
-        meta.appendChild(span);
+      function label(value, name) {
+        fields[name].textContent = value || "";
       }
       var seasons = item.seasonCount;
       var episodes = item.episodeCount;
@@ -335,7 +343,9 @@ window.home = {
       label(genres.filter(function (genre) { return typeof genre === "string"; })
         .slice(0, 3).map(function (genre) { return genre.replace(/[_-]/g, " "); }).join(" · "), "genres");
       label(item.status && "[" + item.status + "]", "status");
-      home.placeScore(home_details.audienceScore(item), info);
+      var rating = home_details.audienceScore(item);
+      score.textContent = rating;
+      fields.rating.style.visibility = rating ? "visible" : "hidden";
     }
     var token = root.scoreToken = (root.scoreToken || 0) + 1;
     paint();
@@ -372,25 +382,6 @@ window.home = {
       return "Crunchyroll recommendations";
     }
     return title;
-  },
-
-  placeScore: function (label, info) {
-    if (!info) return;
-    var existing = info.querySelector(".rating");
-    if (existing) existing.remove();
-    if (!label) return;
-    var meta = info.querySelector(".meta");
-    if (!meta) return;
-    var node = document.createElement("span");
-    node.className = "rating";
-    var icon = document.createElement("i");
-    icon.className = "fa-solid fa-star";
-    icon.setAttribute("aria-hidden", "true");
-    var text = document.createElement("span");
-    text.textContent = label;
-    node.appendChild(icon);
-    node.appendChild(text);
-    meta.insertBefore(node, meta.firstChild);
   },
 
   // Most common episode length for this series, in whole minutes.
