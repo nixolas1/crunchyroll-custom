@@ -861,3 +861,17 @@ body.has-similar #home-screen .logo-fixed { display: none; }
   transform: rotate(90deg);
   transform-origin: left top;
 }
+
+.home-card-name { display: none; }
+#home-screen .rows .row-content.selected .home-card-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 14px;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1.16;
+  font-weight: 600;
+  white-space: normal;
+}

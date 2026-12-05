@@ -124,10 +124,26 @@ window.home = {
       rail.innerHTML = items.map(home.createItem).join("") + home.createEmptyItem(display).repeat(9);
       $(rail).slick(shelf.railOptions({ slidesToShow: display === "episode" ? 5.5 : 10 }));
     }
+    home.sizeFocusedRail(home.position > 0 ? rails[index] : null);
     shelf.scrollTo(
       $(`#${home.id} .rows-track`)[0],
       $(`#${home.id} .rows-track .row`)[index]
     );
+  },
+
+  sizeFocusedRail: function (next) {
+    var previous = home.focusedRail;
+    if (previous === next) return;
+    home.focusedRail = next;
+    [previous, next].forEach(function (rail) {
+      if (!rail || !rail.isConnected || !rail.slick) return;
+      var episode = rail.classList.contains("episode");
+      var count = rail === next ? (episode ? 4.5 : 7.5) : (episode ? 5.5 : 10);
+      var slider = rail.slick;
+      slider.slickSetOption("slidesToShow", count, false);
+      slider.setPosition();
+      slider.setSlideClasses(slider.currentSlide);
+    });
   },
 
   show_details: function () {
@@ -585,6 +601,7 @@ window.home = {
         } else {
           $(".details").addClass("full");
           home.position = 0;
+          home.sizeFocusedRail(null);
           home.focusPlay();
         }
         home.show_details();
@@ -612,10 +629,10 @@ window.home = {
             break;
           }
           $(".details.full").removeClass("full");
+          home.position++;
           home.scrollRows(0);
           first_row.slick.slickGoTo(first_row.slick.getCurrent());
           first_row.className = first_row.className + " selected";
-          home.position++;
         }
         home.show_details();
         break;
@@ -769,6 +786,7 @@ window.home = {
   createItem: function (item) {
     var playhead =
       item.display === "serie" ? "" : mapper.progressPill(item);
+    var name = String(item.serie || item.title || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
     return `
     <div class="item">
       <div class="poster ${item.display}">
@@ -778,6 +796,7 @@ window.home = {
             : '<img decoding="async" data-lazy="' + item.poster + '">'
         }
       </div>
+      <div class="home-card-name">${name}</div>
     </div>`;
   },
 

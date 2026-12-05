@@ -60,7 +60,43 @@ window.shelf = {
     var image = bg && bg.querySelector("img");
     if (!image) return;
     var url = item.heroArt || item.background;
-    bg.classList.toggle("poster-fallback", !!item.poster && url === item.poster);
-    if (url && image.getAttribute("src") !== url) image.src = url;
+    var series = item.seriesId || item.id;
+    var sameSeries = series && bg.bannerSeries === series;
+    if (sameSeries && bg.bannerUrl === url) return;
+    bg.bannerSeries = series;
+    bg.bannerUrl = url;
+    if (bg.incoming) {
+      bg.incoming.remove();
+      bg.incoming = null;
+    }
+    var fallback = !!item.poster && url === item.poster;
+    if (!url || !sameSeries || !image.complete || !image.naturalWidth ||
+        image.getAttribute("src") === url || shelf.reducedMotion()) {
+      bg.classList.toggle("poster-fallback", fallback);
+      if (url && image.getAttribute("src") !== url) image.src = url;
+      return;
+    }
+    var incoming = image.cloneNode(false);
+    incoming.removeAttribute("id");
+    bg.incoming = incoming;
+    incoming.onload = function () {
+      if (bg.incoming !== incoming) return;
+      bg.appendChild(incoming);
+      var fade = incoming.animate([{ opacity: 0 }, { opacity: 1 }], 240);
+      fade.onfinish = function () {
+        if (bg.incoming !== incoming) return;
+        bg.classList.toggle("poster-fallback", fallback);
+        image.src = url;
+        incoming.remove();
+        bg.incoming = null;
+      };
+    };
+    incoming.onerror = function () {
+      if (bg.incoming === incoming) {
+        bg.incoming = null;
+        bg.bannerUrl = null;
+      }
+    };
+    incoming.src = url;
   },
 };
