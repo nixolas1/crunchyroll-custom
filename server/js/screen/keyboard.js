@@ -58,6 +58,10 @@ window.keyboard = {
   number: false,
 
   init: function (element, send, onClose) {
+    if (window.tizen) {
+      keyboard.openNative(element, send, onClose);
+      return;
+    }
     keyboard.selected = [0, 0];
     keyboard.input = element;
     keyboard.send = send;
@@ -74,6 +78,31 @@ window.keyboard = {
     keyboard.move(keyboard.selected);
     keyboard.previous = main.state;
     main.state = keyboard.id;
+  },
+
+  openNative: function (element, send, onClose) {
+    function finish() {
+      element.removeEventListener("keydown", handleKey);
+      element.removeEventListener("blur", finish);
+      if (onClose) onClose();
+    }
+
+    function handleKey(event) {
+      // Keep typing, cursor movement and delete inside the focused field.
+      event.stopPropagation();
+      if (event.isComposing || event.keyCode === 229) return;
+      var done = event.keyCode === 13 || event.keyCode === 65376;
+      var cancel = event.keyCode === 65385 || tvKey.IS_KEY_BACK(event.keyCode) === event.keyCode;
+      if (done || cancel) {
+        event.preventDefault();
+        element.blur();
+        if (done && send) send();
+      }
+    }
+
+    element.addEventListener("keydown", handleKey);
+    element.addEventListener("blur", finish);
+    element.focus();
   },
 
   destroy: function () {
