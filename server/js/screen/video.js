@@ -302,7 +302,7 @@ window.video = {
     return video.options
       .map(
         (element) =>
-          `<span class="player-icon">${video.playerIcon(element.icon)}</span>`
+          `<span class="player-icon" data-action="${element.action}">${video.playerIcon(element.icon)}</span>`
       )
       .join("");
   },
@@ -525,13 +525,7 @@ window.video = {
               video.options[selected].param
             );
           }
-        } else if (
-          video.next.status &&
-          document.getElementById("osd").style.opacity != 1
-        ) {
-          video.clearNextTimer();
-          video.playNext();
-        } else if (document.getElementById("osd").style.opacity == 1) {
+        } else {
           video.togglePlay("playPause");
         }
         break;
@@ -578,17 +572,11 @@ window.video = {
         }
         break;
       case tvKey.KEY_UP:
-        if (
-          document.getElementById("osd").style.opacity == 1 &&
-          !video.option
-        ) {
-          if (!video.skipFocus && video.skipShown()) {
-            video.focusSkip();
-          } else {
-            video.clearSkipFocus();
-            $("#setting-options").children().first().addClass("selected");
-            video.option = true;
-          }
+        if (!video.option) {
+          video.clearSkipFocus();
+          $("#setting-options .player-icon").removeClass("selected")
+            .filter('[data-action="nextEpisode"]').addClass("selected");
+          video.option = true;
         }
         break;
       case tvKey.KEY_DOWN:
@@ -965,7 +953,7 @@ window.video = {
     return true;
   },
 
-  showSkip: function (time, fromSeek) {
+  showSkip: function (time) {
     var button = document.getElementById("skip-intro");
     if (!button) {
       return;
@@ -986,24 +974,13 @@ window.video = {
     Object.keys(video.skipWindows).forEach(function (id) {
       video.skipWindows[id].state = id === match.id;
     });
-    var changed = video.skipKind !== match.id;
     video.skipKind = match.id;
     var label = button.querySelector(".skip-label");
     if (label) {
       label.textContent = video.skipLabel(match.id);
     }
     $("#skip-intro").show();
-    // A seek that passes through the intro still shows the button. It does
-    // not take focus, so Left and Right keep moving the playhead.
-    if (
-      changed &&
-      !fromSeek &&
-      !video.option &&
-      !video.settings.open &&
-      !video.speed.state
-    ) {
-      video.focusSkip();
-    }
+
   },
 
   setAudios: function () {
@@ -1700,10 +1677,6 @@ window.video = {
     clearTimeout(video.timers.osd.object);
     var osd = document.getElementById("osd");
     osd.style.opacity = 1;
-    // The seek bar is the transport focus target: Left/Right scrub, Enter
-    // toggles play/pause. Up moves to the visible skip (intro, recap,
-    // credits, outro, or preview) when one is on screen, then to the
-    // top-right icons.
     var transport =
       !video.option && !video.skipFocus && !video.speed.state;
     if (transport) {
@@ -1760,9 +1733,7 @@ window.video = {
     clearTimeout(video.timers.osd.object);
     video.option = false;
     $("#setting-options").children().removeClass("selected");
-    if (!video.skipShown()) {
-      video.clearSkipFocus();
-    }
+    video.clearSkipFocus();
     video.timers.osd.object = null;
     var osd = document.getElementById("osd");
     if (!osd) {
