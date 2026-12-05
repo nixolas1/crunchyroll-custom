@@ -1,13 +1,57 @@
-# Crunchyroll Tizen S90C
+# Crunchyroll Test for Samsung Tizen TVs
 
-An unofficial Crunchyroll TV client fork tested on a 2023 Samsung S90C. It keeps
-the original project's account, browsing and playback support while adding a
-new TV interface and better subtitle control for dubbed playback.
+An unofficial Crunchyroll client for Samsung TVs, based on the S90C fork and
+tested on a 2021 Samsung Frame running Tizen 6. The app appears on the TV as
+**Crunchyroll Test** and can be installed alongside the official store app.
 
 This project is not affiliated with or endorsed by Crunchyroll or Samsung. It
 does not bypass an account or subscription.
 
-## Changes in this fork
+## Changes in the Frame fork
+
+### Home and recommendations
+
+Home opens on the first **Continue Watching** card when one is available. Its
+series fills the hero, with the audience rating, season and episode counts,
+runtime and genres when available. Space is reserved for those details so the
+title and controls stay in place as the rating loads.
+
+![Home opens on Continue Watching, with the selected series and its metadata above the row](docs/images/frame-home.jpg)
+
+The selected shelf expands and shows series names under the larger covers.
+The shorter hero leaves the next shelf heading visible. **Premiered This
+Season** and **Returning This Season** are separate shelves built from AniList
+season data matched to Crunchyroll series. Home loads nearby shelves as you
+browse and reuses cached tabs when you return. Hero artwork stays still, with
+a short fade when new artwork arrives for the same series.
+
+![Returning This Season with larger covers, series names and the next shelf heading visible below](docs/images/frame-seasonal.jpg)
+
+### My List and show details
+
+My List shows episode numbers and names beneath larger thumbnails. Partially
+watched episodes keep their **Continue** status. When the latest available
+episode is finished, the series moves to **Watched** in the app’s list view.
+
+The show page puts the season’s episodes on the right, with larger thumbnails,
+watched markers and an **Up next** tag. You can browse episodes or switch
+seasons there. Series backdrops keep their proportions, and related shows sit
+in a separate **More Like This** row below.
+
+![Show details with Continue S1 E8 on the left and the matching Up next episode on the right](docs/images/frame-series-details.jpg)
+
+### Remote input and playback
+
+Login and search use Samsung’s native text fields for remote keyboard input.
+Accounts with one profile select it automatically.
+
+During playback, press **OK** once to pause, even with the controls hidden.
+Press **Up** once to focus **Next Episode**, then **OK** to activate it. The
+rounded progress bar sits lower on the screen to leave more room for subtitles.
+
+![Paused player showing the elapsed time and rounded seek bar along the lower edge](docs/images/frame-player.jpg)
+
+## Features inherited from the S90C fork
 
 - English dub playback with separate sign, dub-script and original-script
   controls when Crunchyroll provides those subtitle files
@@ -25,9 +69,8 @@ original English subtitle file, this client cannot recreate the missing signs.
 
 ## Tested hardware
 
-- Samsung 65-inch S90C OLED, 2023
-- Model QN65S90CDFXZA
-- Tizen developer connection over TCP port 26101
+- Samsung Frame, 2021, Tizen 6 — tested with the Frame changes above.
+- Samsung 65-inch S90C OLED, 2023 (QN65S90CDFXZA) — tested by the upstream S90C fork using a Tizen developer connection over TCP port 26101.
 
 Other model years need testing. Please open an issue with the model and firmware
 version if you try it.
@@ -67,13 +110,13 @@ private recommendations to a public fork.
 
 ## Project history
 
-This is a fork of
-[jhassan8/crunchyroll-tizen](https://github.com/jhassan8/crunchyroll-tizen).
-The original project established the Tizen client, authentication and playback
-support. This repository preserves its commit history and Apache-2.0 license.
+The original Tizen client provided authentication, browsing and playback.
+The S90C fork added the TV interface and subtitle work described above. This
+Frame fork builds on that work and preserves its Git history and Apache-2.0
+license. [Original Tizen client](https://github.com/jhassan8/crunchyroll-tizen) ·
+[Upstream S90C fork](https://github.com/stationgithub/crunchyroll-tizen-s90c)
 
-Development on this fork was AI-assisted. I directed the design, tested each
-build on the television and diagnosed the S90C-specific installation process.
+Development of the Frame changes was AI-assisted and tested on the television.
 
 ## License
 
