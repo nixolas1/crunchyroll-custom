@@ -189,9 +189,6 @@ window.main = {
           case home_details.id:
             home_details.keyDown(event);
             break;
-          case home_episodes.id:
-            home_episodes.keyDown(event);
-            break;
           case video.id:
             video.keyDown(event);
             break;

@@ -53,6 +53,7 @@ window.home_details = {
     </a>`;
 
     home_details.data.this = item;
+    home_details.data.continue = null;
     if (window.home && home.applyCopy) {
       home.applyCopy(item);
     }
@@ -111,6 +112,7 @@ window.home_details = {
 
     home_details.previous = main.state;
     main.state = home_details.id;
+    if (item.type !== "movie") home_episodes.init(item);
   },
 
   // The episode on the thumbnail. History and continue cards carry episodeId.
@@ -381,6 +383,7 @@ window.home_details = {
   destroy: function () {
     home_details.scoreRequest = (home_details.scoreRequest || 0) + 1;
     home_details.clearSimilar();
+    home_episodes.destroy();
     $(`body`).removeClass(`${home_details.id}`);
     $(`#${home.id} .details.full`).removeClass("full");
     $(`#${home.id} .details .info .rating`).remove();
@@ -412,6 +415,8 @@ window.home_details = {
   },
 
   keyDown: function (event) {
+    var panel = home_episodes.panel;
+    if (panel && panel.focused) { panel.key(event.keyCode); return; }
     switch (event.keyCode) {
       case tvKey.IS_KEY_BACK(event.keyCode):
         home_details.destroy();
@@ -452,7 +457,7 @@ window.home_details = {
       case tvKey.KEY_RIGHT:
         if (home_details.similarFocus) {
           home_details.moveSimilar(1);
-        }
+        } else if (panel) panel.focus(true);
         break;
       case tvKey.KEY_ENTER:
       case tvKey.KEY_PANEL_ENTER:
@@ -495,7 +500,7 @@ window.home_details = {
             );
             break;
           case 2:
-            home_episodes.init(home_details.data.this);
+            if (panel) panel.focus(true);
             break;
           case 3:
             console.log("related");
