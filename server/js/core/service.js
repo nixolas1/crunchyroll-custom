@@ -211,10 +211,14 @@ window.service = {
             headers: headers,
           }
         )
-          .then((response) => response.json())
+          .then(function (response) {
+            if (!response.ok) throw new Error("Up next returned " + response.status);
+            return response.json();
+          })
           .then((json) => request.success(json))
           .catch((error) => request.error(error));
       },
+      error: request.error,
     });
   },
 

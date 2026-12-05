@@ -21,18 +21,19 @@ window.mylist = {
           <div class="details">
             <div class="background">
               <img id="generic-background" class="banner-layer shown" alt="">
-              <img class="banner-layer" alt="">
+
             </div>
-            <div class="information">
-              <div id="generic-title"></div>
-              <div id="generic-description"></div>
+            <div class="information info">
+              <div id="generic-title" class="title"></div>
+              <div class="meta"></div>
               <div class="extra-info"></div>
+              <div id="generic-description" class="description"></div>
             </div>
           </div>
           <div class="lists">
             <div class="inner-lists">
               ${mylist.generateLists()}
-              <div class="list-end">
+              <div class="list-end" ${mylist.data.lists.length ? "hidden" : ""}>
                 <img src="server/img/empty_data.png"/>
                 <div class="text">${translate.go("lists.empty")}</div>
               </div>
@@ -46,8 +47,9 @@ window.mylist = {
         document.body.appendChild(mylist_element);
 
         $(`#${mylist.id} .lists .row-content`).slick(
-          shelf.railOptions({ slidesToShow: 6.5 })
+          shelf.railOptions({ slidesToShow: 4.5 })
         );
+        mylist_element.loadedAt = Date.now();
         mylist.details();
         loading.end();
       },
@@ -74,6 +76,7 @@ window.mylist = {
   },
 
   keyDown: function (event) {
+    if (!mylist.data.lists.length) { menu.open(); return; }
     switch (event.keyCode) {
       case tvKey.KEY_BACK:
       case tvKey.KEY_ESCAPE:
@@ -167,56 +170,95 @@ window.mylist = {
   },
 
   loadLists: function (callback) {
-    service.getCustomLists({
-      success: function (responseList) {
-        var listToFetch = [
-          {
-            order: 0,
-            title: "lists.watchlist",
-            method: "getWatchList",
-          },
-        ];
-
-        responseList.data.forEach((customList, index) => {
-          listToFetch.push({
-            order: index + 1,
-            title: customList.title,
-            method: "getCustomListItems",
-            data: customList.list_id,
-          });
+    function fetchRows(method, data) {
+      return new Promise(function (resolve, reject) {
+        service[method]({ data: data, success: function (response) {
+          if (response && Array.isArray(response.data)) resolve(response.data);
+          else reject(new Error("Unable to read list"));
+        }, error: reject });
+      });
+    }
+    var custom = fetchRows("getCustomLists").then(function (lists) {
+      return Promise.all(lists.map(function (list) {
+        return fetchRows("getCustomListItems", list.list_id).then(function (rows) {
+          return { title: list.title, items: mapper.mapItems(rows) };
         });
-
-        listToFetch.forEach((item) => {
-          service[item.method]({
-            data: item.data,
-            success: function (responseItems) {
-              mylist.data.loadedLists++;
-
-              if (responseItems.data.length > 0) {
-                mylist.data.lists.push({
-                  order: item.order,
-                  title: item.title,
-                  items: mapper.mapItems(responseItems.data),
-                });
-              }
-
-              if (mylist.data.loadedLists === listToFetch.length) {
-                mylist.data.lists.sort(function (a, b) {
-                  return a.order - b.order;
-                });
-                callback.success();
-              }
-            },
-            error: function (error) {
-              console.log(error);
-            },
-          });
-        });
-      },
-      error: function (error) {
-        callback.error(error);
-      },
+      }));
     });
+    var watchlist = fetchRows("getWatchList").then(function (rows) {
+      return mylist.classify(mapper.mapItems(rows));
+    });
+    Promise.all([watchlist, custom]).then(function (results) {
+      var active = results[0].active;
+      var watched = results[0].watched;
+      var lists = results[1];
+      var archive = lists.find(function (list) { return list.title.trim().toLowerCase() === "watched"; });
+      if (watched.length) {
+        if (!archive) archive = { title: "Watched", items: [] };
+        var seen = new Set(watched.map(function (item) { return item.id; }));
+        archive.items = watched.concat(archive.items.filter(function (item) { return !seen.has(item.id); }));
+      }
+      lists = lists.filter(function (list) { return list !== archive; });
+      lists.unshift({title: "lists.watchlist", items: active});
+      if (archive) lists.push(archive);
+      mylist.data.lists = lists.filter(function (list) { return list.items.length; });
+      callback.success();
+    }).catch(callback.error);
+  },
+
+  classify: async function (items) {
+    var watched = new Set();
+    var queue = items.filter(function (item) {
+      return item.episodeId && (item.fullyWatched ||
+        (item.durationSeconds > 0 && item.playheadSeconds >= item.durationSeconds - 10 && item.playheadSeconds > 0));
+    });
+    function read(method, data) {
+      return new Promise(function (resolve) {
+        var timer = setTimeout(function () { resolve(null); }, 5000);
+        function finish(value) { clearTimeout(timer); resolve(value); }
+        service[method]({data: data, success: finish, error: function () { finish(null); }});
+      });
+    }
+    async function isLastAvailable(item) {
+      var result = await read("seasons", { id: item.id });
+      if (!result || !Array.isArray(result.items)) return false;
+      var seasons = mapper.seasons(result);
+      if (!seasons.length) return false;
+      var last = seasons[seasons.length - 1];
+      if (Number(last.number) !== Number(item.season_number)) return false;
+      var catalog = await read("episodes", { id: last.id });
+      if (!catalog || !Array.isArray(catalog.items)) return false;
+      var released = catalog.items.filter(function (episode) {
+        var date = episode.premium_available_date || episode.episode_air_date;
+        return !date || Date.parse(date) <= Date.now();
+      });
+      var latest = released[released.length - 1];
+      return !!latest && (latest.id === item.episodeId ||
+        (Number(latest.episode_number) > 0 && Number(latest.episode_number) === Number(item.episode_number) &&
+          Number(latest.season_number) === Number(item.season_number)));
+    }
+    async function worker() {
+      while (queue.length) {
+        var item = queue.shift();
+        var response = await read("continue", {ids: item.episodeId});
+        if (!response || !Array.isArray(response.data)) {
+          if (await isLastAvailable(item)) watched.add(item);
+          continue;
+        }
+        var next = response.data[0] && response.data[0].panel;
+        if ((!response.data.length && !response.total) || (next && next.id === item.episodeId)) {
+          watched.add(item);
+        } else if (next && next.type === "episode" && next.episode_metadata.series_id === item.id) {
+          var replacement = mapper.mapItems(response.data)[0];
+          if (replacement) Object.assign(item, replacement, {upNext: true});
+        }
+      }
+    }
+    await Promise.all(Array.from({length: Math.min(4, queue.length)}, worker));
+    return {
+      active: items.filter(function (item) { return !watched.has(item); }),
+      watched: items.filter(function (item) { return watched.has(item); })
+    };
   },
 
   generateLists: function () {
@@ -267,15 +309,16 @@ window.mylist = {
   },
 
   details: function () {
-    try {
-      var item =
-        mylist.data.lists[mylist.selectedRow].items[
-          $(".row-content")[mylist.selectedRow].slick.currentSlide
-        ];
-      shelf.swapBanner(document.getElementById(mylist.id), item);
-    } catch (error) {
-      console.log(error);
-    }
+    var root = document.getElementById(mylist.id);
+    var row = mylist.data.lists[mylist.selectedRow];
+    if (!root || !row) return;
+    var rail = root.querySelectorAll(".row-content")[mylist.selectedRow];
+    var item = row.items[rail.slick.currentSlide];
+    if (!item) return;
+    var marker = item.fullyWatched ? "Watched" : item.playheadSeconds > 0 ? "Continue" : item.upNext ? "Up next" : "";
+    var episode = item.episode_number ? "S" + item.season_number + " E" + item.episode_number : "";
+    root.querySelector(".extra-info").textContent = [marker, episode, item.episode].filter(Boolean).join(" · ");
+    home.applyCopy(item, root);
   },
 
   toggleStatus: function (id, status, callback) {

@@ -86,7 +86,7 @@ window.menu = {
     var dirty = menu.dirty[screen.id];
     delete menu.dirty[screen.id];
     if (!node) return false;
-    if (dirty) {
+    if (dirty || (screen === mylist && Date.now() - node.loadedAt > 900000)) {
       menu.discard(node);
       return false;
     }

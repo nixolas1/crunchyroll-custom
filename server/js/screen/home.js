@@ -272,8 +272,8 @@ window.home = {
     return match ? match[0].trim() : trimmed;
   },
 
-  applyCopy: function (item) {
-    var root = document.getElementById(home.id);
+  applyCopy: function (item, root) {
+    root = root || document.getElementById(home.id);
     if (!root || !item) {
       return;
     }
@@ -295,6 +295,7 @@ window.home = {
     }
     if (!meta) return;
     shelf.swapBanner(root, item);
+    var info = meta.parentNode;
     var seriesId = item.seriesId || item.id;
     function paint() {
       meta.textContent = "";
@@ -314,12 +315,12 @@ window.home = {
       label(genres.filter(function (genre) { return typeof genre === "string"; })
         .slice(0, 3).map(function (genre) { return genre.replace(/[_-]/g, " "); }).join(" · "), "genres");
       label(item.status && "[" + item.status + "]", "status");
-      home.placeScore(home_details.audienceScore(item));
+      home.placeScore(home_details.audienceScore(item), info);
     }
-    var token = home.scoreToken = (home.scoreToken || 0) + 1;
+    var token = root.scoreToken = (root.scoreToken || 0) + 1;
     paint();
     home.seriesLength(item, seriesId, function () {
-      if (home.scoreToken === token) paint();
+      if (root.scoreToken === token) paint();
     });
     if (seriesId && !item.heroLoaded) {
       service.object({
@@ -330,12 +331,12 @@ window.home = {
           var panel = row.panel || row;
           Object.assign(item, mapper.seriesFacts(panel));
           if (panel.rating) item.rating = panel.rating;
-          if (item.background === item.poster || !item.background) {
+          if (root.id === mylist.id || item.background === item.poster || !item.background) {
             var wide = mapper.wideStill(panel.images);
-            if (wide) item.background = wide;
+            if (wide) item.heroArt = wide;
           }
           item.heroLoaded = true;
-          if (home.scoreToken === token) {
+          if (root.scoreToken === token) {
             shelf.swapBanner(root, item);
             paint();
           }
@@ -353,8 +354,7 @@ window.home = {
     return title;
   },
 
-  placeScore: function (label) {
-    var info = document.querySelector("#" + home.id + " .details .info");
+  placeScore: function (label, info) {
     if (!info) return;
     var existing = info.querySelector(".rating");
     if (existing) existing.remove();

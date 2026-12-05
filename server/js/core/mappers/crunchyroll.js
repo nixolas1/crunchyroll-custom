@@ -369,10 +369,9 @@ window.mapper = {
     if (
       isFinite(durationSeconds) &&
       durationSeconds > 0 &&
-      isFinite(playheadSeconds) &&
-      durationSeconds - playheadSeconds <= 10
+      isFinite(playheadSeconds)
     ) {
-      return true;
+      return playheadSeconds > 0 && durationSeconds - playheadSeconds <= 10;
     }
     var duration = Number(item.duration);
     var playhead = Number(item.playhead);
