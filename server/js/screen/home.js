@@ -294,6 +294,7 @@ window.home = {
       summary.parentNode.insertBefore(meta, summary);
     }
     if (!meta) return;
+    shelf.swapBanner(root, item);
     var seriesId = item.seriesId || item.id;
     function paint() {
       meta.textContent = "";
@@ -329,8 +330,15 @@ window.home = {
           var panel = row.panel || row;
           Object.assign(item, mapper.seriesFacts(panel));
           if (panel.rating) item.rating = panel.rating;
+          if (item.background === item.poster || !item.background) {
+            var wide = mapper.wideStill(panel.images);
+            if (wide) item.background = wide;
+          }
           item.heroLoaded = true;
-          if (home.scoreToken === token) paint();
+          if (home.scoreToken === token) {
+            shelf.swapBanner(root, item);
+            paint();
+          }
         },
       });
     }

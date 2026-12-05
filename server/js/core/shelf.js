@@ -66,6 +66,7 @@ window.shelf = {
     }
     if (root.id === home.id) {
       var image = bg.querySelector("img");
+      bg.classList.toggle("poster-fallback", !!item.poster && item.background === item.poster);
       if (image && item.background && image.getAttribute("src") !== item.background) {
         image.src = item.background;
       }

@@ -130,7 +130,7 @@ body:not(.home_details-screen):not(.home_episodes-screen)
   .content
   .details
   .background::before {
-  background: none;
+  background: linear-gradient(90deg, rgba(0,0,0,.89), rgba(0,0,0,.74) 46%, rgba(0,0,0,.16) 74%, transparent);
 }
 
 body:not(.home_details-screen):not(.home_episodes-screen)
@@ -320,7 +320,7 @@ body:not(.home_details-screen):not(.home_episodes-screen)
   .description {
   margin: 14px 0 0;
   max-width: 560px;
-  color: rgba(245, 244, 242, 0.8);
+  color: #f5f4f2;
   font-size: 22px;
   font-weight: 400;
   line-height: 1.45;
@@ -634,7 +634,46 @@ body.home_details-screen.has-similar #home-screen .content .details.full {
   height: 64vh;
 }
 
+body.home_details-screen #home-screen .details.full .background::after {
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(0,0,0,.94), rgba(0,0,0,.78) 53%, rgba(0,0,0,.14) 82%);
+}
+
+body.home_details-screen #home-screen .details.full .info {
+  justify-content: flex-start;
+  width: 70%;
+  padding: 4vh 2vw 0 var(--space-safe-x);
+}
+
+body.home_details-screen #home-screen .details.full .title {
+  font-size: 52px;
+  line-height: 1.06;
+  -webkit-line-clamp: 3;
+}
+
+body.home_details-screen #home-screen .details.full .description {
+  font-size: 25px;
+  line-height: 1.32;
+  margin: 16px 0 10px;
+  -webkit-line-clamp: 3;
+}
+
+body.home_details-screen #home-screen .home_details-screen_buttons {
+  margin-top: 0;
+}
+
+#home-screen .content .details .background.poster-fallback img.banner-layer,
+#home-screen .content .details .background.poster-fallback img {
+  left: auto;
+  right: 3%;
+  width: 40%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right center;
+}
+
 #home-screen .similar-row {
+  background: #101014;
   position: relative;
   z-index: 3;
 }
