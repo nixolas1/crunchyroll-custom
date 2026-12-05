@@ -1894,7 +1894,7 @@ window.video = {
         content_id: video.episode,
         playhead: time || Math.floor(player.getPlayed()),
       },
-      success: function () {},
+      success: function () { menu.invalidate([historyScreen.id, mylist.id, home.id]); },
       error: function (error) {
         console.log(error);
       },

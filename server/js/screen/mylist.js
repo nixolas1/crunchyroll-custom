@@ -8,6 +8,9 @@ window.mylist = {
   selectedRow: 0,
 
   init: function () {
+    mylist.data.lists = [];
+    mylist.data.loadedLists = 0;
+    mylist.selectedRow = 0;
     var mylist_element = document.createElement("div");
     mylist_element.id = mylist.id;
     loading.start();
@@ -156,7 +159,7 @@ window.mylist = {
           },
           function () {
             document.getElementById(mylist.id).style.display = "block";
-            home.destroy();
+            document.getElementById(home.id).remove();
           }
         );
         break;
@@ -166,7 +169,7 @@ window.mylist = {
   loadLists: function (callback) {
     service.getCustomLists({
       success: function (responseList) {
-        listToFetch = [
+        var listToFetch = [
           {
             order: 0,
             title: "lists.watchlist",
@@ -240,12 +243,17 @@ window.mylist = {
 
   createItem: function (item) {
     var playhead = mapper.progressPill(item);
+    var caption = document.createElement("div");
+    caption.className = "episode-caption";
+    caption.textContent = (item.episode_number ? "E" + item.episode_number + " · " : "") +
+      (item.episode || item.title || "");
     return `
     <div class="item">
       <div class="poster">
         <img src="${item.background}"/>
         ${playhead}
       </div>
+      ${caption.outerHTML}
     </div>`;
   },
 
@@ -276,7 +284,10 @@ window.mylist = {
       data: {
         content_id: id,
       },
-      success: callback.success,
+      success: function (response) {
+        menu.invalidate([mylist.id, home.id]);
+        callback.success(response);
+      },
       error: callback.error,
     });
   },

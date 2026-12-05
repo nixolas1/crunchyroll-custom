@@ -1183,7 +1183,7 @@ window.search = {
       },
       function () {
         document.getElementById(search.id).style.display = "block";
-        home.destroy();
+        document.getElementById(home.id).remove();
         search.toggleFocus(search.position);
       }
     );

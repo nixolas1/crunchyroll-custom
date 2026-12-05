@@ -6,7 +6,7 @@
 window.profilesScreen = {
   id: "profiles-screen",
 
-  init: function () {
+  init: function (autoSelect) {
     var profiles_element = document.createElement("div");
 
     profiles_element.id = profilesScreen.id;
@@ -22,6 +22,9 @@ window.profilesScreen = {
     menu.destroy();
     document.body.appendChild(profiles_element);
     main.state = profilesScreen.id;
+    if (autoSelect && session.storage.profiles.length === 1) {
+      profilesScreen.choose(profiles_element.querySelector("li"));
+    }
   },
 
   destroy: function() {
@@ -69,22 +72,26 @@ window.profilesScreen = {
         var options = $(`.options li`);
         var current = options.index($(`.options li.selected`));
 
-        var element = options[current];
-        element.classList.add("choosing");
-
-        session.switch_profile(
-          {
-            success: (responseJson) => {
-              profilesScreen.destroy();
-              menu.init();
-              home.restart();
-            },
-            error: console.error,
-          },
-          element.id
-        );
-
+        profilesScreen.choose(options[current] || options[0]);
         break;
     }
+  },
+
+  choose: function (element) {
+    if (!element || element.classList.contains("choosing")) return;
+    element.classList.add("choosing");
+
+    session.switch_profile(
+      {
+        success: () => {
+          profilesScreen.destroy();
+          menu.clearCache();
+          menu.init();
+          home.restart();
+        },
+        error: () => element.classList.remove("choosing"),
+      },
+      element.id
+    );
   },
 };

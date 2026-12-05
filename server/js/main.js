@@ -96,6 +96,7 @@ window.main = {
       }
       if (document.getElementById(main.state) != null)
         window[current_id].destroy();
+      menu.clearCache();
       session.clear();
       login.init();
     },
@@ -122,7 +123,7 @@ window.main = {
 
     profiles: function () {
       loading.destroy();
-      profilesScreen.init();
+      profilesScreen.init(true);
     }
   },
 

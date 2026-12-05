@@ -140,7 +140,7 @@ window.historyScreen = {
           },
           function () {
             document.getElementById(historyScreen.id).style.display = "block";
-            home.destroy();
+            document.getElementById(home.id).remove();
           }
         );
         break;

@@ -187,6 +187,7 @@ window.session = {
     return service.switchProfile(
       {
         success: (json) => {
+          if (!session.tokenReady(json)) return callback.error();
           session.storage.expires_in = new Date().setSeconds(
             new Date().getSeconds() + json.expires_in
           );
@@ -217,7 +218,7 @@ window.session = {
 
               return callback.success(json);
             },
-            error: console.error,
+            error: callback.error,
           });
         },
         error: callback.error,

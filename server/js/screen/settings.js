@@ -194,6 +194,7 @@ window.settings = {
     $("#settings-menu").html(settings.generateMenu(current));
 
     menu.destroy();
+    menu.invalidate([home.id, mylist.id, historyScreen.id, search.id, browse.id]);
     menu.init(true);
   },
 

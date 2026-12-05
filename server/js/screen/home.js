@@ -32,12 +32,6 @@ window.home = {
       <div class="row">
         <div class="row-title">${home.shelfTitle(element)}</div>
         <div class="row-content ${element.items[0].display}">`;
-        element.items.forEach((item) => {
-          poster_items += home.createItem(item);
-        });
-        for (var index = 0; index < 9; index++) {
-          poster_items += home.createEmptyItem(element.items[0].display);
-        }
         poster_items += `</div></div>`;
       }
     });
@@ -87,10 +81,6 @@ window.home = {
     document.body.appendChild(home_element);
 
     var rails = $(`#${home.id} .rows .row-content`);
-    rails.not(".episode").slick(shelf.railOptions({ slidesToShow: 10 }));
-
-    rails.filter(".episode").slick(shelf.railOptions({ slidesToShow: 5.5 }));
-
     if (rails.length) {
       home.scrollRows(0);
       rails[0].slick.slickGoTo(0);
@@ -120,6 +110,15 @@ window.home = {
   },
 
   scrollRows: function (index) {
+    var rails = document.querySelectorAll("#home-screen .rows-track .row-content");
+    for (var i = Math.max(index, 0); i < Math.min(index + 2, rails.length); i++) {
+      var rail = rails[i];
+      if (rail.slick) continue;
+      var items = home.data.main.lists[i].items;
+      var display = items[0].display;
+      rail.innerHTML = items.map(home.createItem).join("") + home.createEmptyItem(display).repeat(9);
+      $(rail).slick(shelf.railOptions({ slidesToShow: display === "episode" ? 5.5 : 10 }));
+    }
     shelf.scrollTo(
       $(`#${home.id} .rows-track`)[0],
       $(`#${home.id} .rows-track .row`)[index]
@@ -851,6 +850,7 @@ window.home = {
   },
 
   restart: function () {
+    home.position = 0;
     home.fromCategory.state = false;
     home.fromCategory.index = NaN;
     loading.start();
@@ -866,7 +866,7 @@ window.home = {
             success: function () {
               try {
                 home.init();
-                home.holdLoadingForRows();
+                loading.end();
               } catch (error) {
                 console.log(error);
                 loading.end();
@@ -882,50 +882,6 @@ window.home = {
         loading.end();
         console.log(error);
       },
-    });
-  },
-
-  // Spinner stays up through the first paint that has a row. The hero image
-  // is part of that paint: dismissing the spinner while it is still decoding
-  // leaves the black home screen. A feed error ends the spinner from restart.
-  holdLoadingForRows: function () {
-    var screen = document.getElementById(home.id);
-    var reveal = function () {
-      requestAnimationFrame(function () {
-        loading.end();
-      });
-    };
-    if (!screen) {
-      loading.end();
-      return;
-    }
-    var row = screen.querySelector(".rows .row");
-    var banner =
-      screen.querySelector(".details .background img.shown") ||
-      screen.querySelector(".details .background img");
-    var finish = reveal;
-    if (!row) {
-      finish();
-      return;
-    }
-    requestAnimationFrame(function () {
-      if (!banner || !banner.getAttribute("src") || banner.complete) {
-        finish();
-        return;
-      }
-      var done = false;
-      var ready = function () {
-        if (done) {
-          return;
-        }
-        done = true;
-        finish();
-      };
-      banner.addEventListener("load", ready);
-      banner.addEventListener("error", ready);
-      if (banner.complete) {
-        ready();
-      }
     });
   },
 
@@ -959,8 +915,8 @@ window.home = {
       <div class="poster ${item.display}">
         ${
           item.display !== "serie"
-            ? '<img src="' + item.background + '">' + playhead
-            : '<img src="' + item.poster + '">'
+            ? '<img decoding="async" data-lazy="' + item.background + '">' + playhead
+            : '<img decoding="async" data-lazy="' + item.poster + '">'
         }
       </div>
     </div>`;

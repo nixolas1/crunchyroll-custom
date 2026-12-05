@@ -266,3 +266,17 @@
   font-size: 22px;
   line-height: 40px;
 }
+
+#mylist-screen .content .row .row-content.fixed-error {
+  height: auto;
+}
+
+#mylist-screen .episode-caption {
+  margin-top: 14px;
+  font-size: 21px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: white;
+}

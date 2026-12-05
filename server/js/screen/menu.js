@@ -58,6 +58,44 @@ window.menu = {
   previous: NaN,
   isOpen: false,
 
+  cached: {},
+  dirty: {},
+
+  invalidate: function (ids) {
+    ids.forEach(function (id) { menu.dirty[id] = true; });
+  },
+
+  discard: function (node) {
+    $(node).find(".slick-initialized").slick("unslick");
+    $(node).remove();
+  },
+
+  clearCache: function () {
+    Object.keys(menu.cached).forEach(function (id) { menu.discard(menu.cached[id]); });
+    menu.cached = {};
+    menu.dirty = {};
+    mylist.data.lists = [];
+    mylist.data.loadedLists = 0;
+    mylist.selectedRow = 0;
+    menu.selected = 2;
+  },
+
+  restore: function (screen) {
+    var node = menu.cached[screen.id];
+    delete menu.cached[screen.id];
+    var dirty = menu.dirty[screen.id];
+    delete menu.dirty[screen.id];
+    if (!node) return false;
+    if (dirty) {
+      menu.discard(node);
+      return false;
+    }
+    document.body.appendChild(node);
+    main.state = screen.id;
+    if (screen === home) home.armSlide();
+    return true;
+  },
+
   init: function (reset) {
     var menu_element = document.createElement("div");
     menu_element.id = this.id;
@@ -184,13 +222,24 @@ window.menu = {
         var current = options.index($(`#${menu.id} .option.focus`));
         if (menu.options[current].action) {
           var selected = options.index($(`#${menu.id} .option.selected`));
+          menu.close();
+          if (selected === current) return;
+          var old = window[menu.options[selected].id];
+          var next = window[menu.options[current].id];
+          var node = document.getElementById(old.id);
+          if (node) {
+            if (old === home) home.stopCarousel();
+            if (old === search) clearTimeout(search.timer);
+            menu.cached[old.id] = node.parentNode.removeChild(node);
+          }
           options.removeClass("selected");
           options.eq(current).addClass("selected");
-          this.previous = window[menu.options[current].id].id;
-          window[menu.options[selected].id].destroy();
-          test = menu.options[current].action.split(".");
-          window[test[0]][test[1]]();
-          menu.close();
+          menu.selected = current;
+          main.state = next.id;
+          if (!menu.restore(next)) {
+            var method = menu.options[current].action.split(".")[1];
+            next[method]();
+          }
         } else if (menu.options[current].event) {
           window.main.events[menu.options[current].event]();
         }

@@ -35,7 +35,6 @@ window.browse = {
         </div>`;
 
         document.body.appendChild(browse_element);
-        menu.destroy();
         loading.end();
         browse.move("down");
         browse.move("up");
@@ -56,9 +55,12 @@ window.browse = {
     switch (event.keyCode) {
       case tvKey.IS_KEY_BACK(event.keyCode):
       case 27:
-        browse.destroy();
+        var node = document.getElementById(browse.id);
+        menu.cached[browse.id] = node.parentNode.removeChild(node);
+        menu.selected = 2;
+        menu.destroy();
         menu.init();
-        home.restart();
+        if (!menu.restore(home)) home.restart();
         break;
       case tvKey.KEY_LEFT:
         menu.open();
@@ -78,6 +80,7 @@ window.browse = {
           ];
 
         loading.start();
+        menu.invalidate([home.id]);
         home.data.main = null;
         mapper.listByCategories(
           current.tenant_category,
