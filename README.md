@@ -1,13 +1,13 @@
-# Crunchyroll Test for Samsung Tizen TVs
+# Crunchyroll Custom for Samsung Tizen TVs
 
 An unofficial Crunchyroll client for Samsung TVs, based on the S90C fork and
 tested on a 2021 Samsung Frame running Tizen 6. The app appears on the TV as
-**Crunchyroll Test** and can be installed alongside the official store app.
+**Crunchyroll Custom** and can be installed alongside the official store app.
 
 This project is not affiliated with or endorsed by Crunchyroll or Samsung. It
 does not bypass an account or subscription.
 
-## Changes in the Frame fork
+## Changes in Crunchyroll Custom
 
 ### Home and recommendations
 
@@ -91,7 +91,7 @@ certificate and a distributor certificate for the TV.
 npm install
 npm run tizen-build
 tizen package -t wgt -s <PROFILE-NAME> -- dist -o .
-tizen install -n Crunchyroll.wgt -s <TV-IP>:26101 -- /path/to/crunchyroll-tizen-s90c
+tizen install -n Crunchyroll.wgt -s <TV-IP>:26101 -- /path/to/crunchyroll-custom
 tizen run -s <TV-IP>:26101 -p qXuEoRvlCp.Crunchyroll
 ```
 
