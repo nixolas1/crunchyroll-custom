@@ -48,10 +48,7 @@
   overflow: hidden;
 }
 #mylist-screen .details .title { font-size: 54px; font-weight: 800; line-height: 1.06; }
-#mylist-screen .details .meta { display: flex; align-items: center; flex-wrap: wrap; font-size: 19px; margin: 10px 0; }
-#mylist-screen .meta > span { margin-right: 18px; }
-#mylist-screen .meta .rating { font-size: 32px; font-weight: 700; }
-#mylist-screen .rating i { color: var(--color-accent); margin-right: 6px; }
+#mylist-screen .details .meta { margin: 10px 0; }
 #mylist-screen .extra-info { font-size: 25px; font-weight: 600; }
 #mylist-screen .details .description { font-size: 22px; line-height: 1.35; margin-top: 8px; }
 

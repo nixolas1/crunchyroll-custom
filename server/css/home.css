@@ -240,11 +240,12 @@ body:not(.home_details-screen):not(.home_episodes-screen)
 #home-screen .content .details .info .meta,
 #mylist-screen .content .details .info .meta {
   display: grid;
-  grid-template-columns: 91px 94px 110px 70px minmax(0, 290px) 118px;
+  grid-template-columns: 80px 90px 110px 65px minmax(0, 290px) 122px;
+  grid-column-gap: 16px;
   grid-template-rows: 40px;
   align-items: center;
   flex-shrink: 0;
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 500;
   color: #fff;
 }
@@ -265,42 +266,26 @@ body:not(.home_details-screen):not(.home_episodes-screen)
   text-transform: capitalize;
 }
 
-#home-screen .content .details .info .rating {
+#home-screen .content .details .info .meta > span:not(.rating),
+#mylist-screen .content .details .info .meta > span:not(.rating) {
+  transform: translateY(1px);
+}
+
+#home-screen .content .details .info .meta .rating,
+#mylist-screen .content .details .info .meta .rating {
   display: flex;
   align-items: center;
-  gap: 0.45em;
-  margin-top: 1.2vh;
-  color: var(--color-text);
-  font-size: var(--type-label);
-  font-weight: var(--font-weight-label);
-  line-height: 1.2;
-  text-shadow: var(--shadow-ui);
-  flex-shrink: 0;
-}
-
-#home-screen .content .details .info .rating i {
-  color: var(--color-accent);
-}
-
-#home-screen .content .details .info .meta .rating {
-  display: inline-flex;
-  align-items: center;
-  margin: 0;
-  gap: 0;
   font-size: 32px;
   font-weight: 700;
-  letter-spacing: normal;
-  line-height: 1.2;
+  line-height: 1;
 }
 
-#home-screen .content .details .info .meta .rating i {
+#home-screen .content .details .info .meta .rating i,
+#mylist-screen .content .details .info .meta .rating i {
   color: var(--color-accent);
-  font-size: 0.85em;
-  margin-right: 6px;
-}
-
-#home-screen .content .details .info .rating + .description {
-  margin-top: 16px;
+  font-size: 25px;
+  line-height: 1;
+  margin-right: 7px;
 }
 
 #home-screen .content .details .info .description {
