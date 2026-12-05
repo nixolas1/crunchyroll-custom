@@ -698,8 +698,26 @@
   white-space: nowrap;
 }
 
-#video-screen .osd .progress #time {
+#video-screen .osd .progress .elapsed {
   grid-area: elapsed;
+  display: flex;
+  align-items: center;
+}
+
+#video-screen .seek-amount {
+  margin-left: 16px;
+  padding: 3px 14px;
+  border-radius: 18px;
+  background: #232327;
+  border: 2px solid #ff994f;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+#video-screen .osd .progress #time {
   justify-self: start;
   text-align: left;
   display: flex;

@@ -287,7 +287,7 @@ window.player = {
     }
     if (player.scrub.dir && player.scrub.dir !== dir) {
       player.clearScrubTimers();
-      player.values.forward_rewind = 0;
+      player.applyScrubOffset();
       player.scrub.taps = 0;
       player.scrub.holding = false;
       player.scrub.dir = 0;
@@ -300,7 +300,11 @@ window.player = {
     var continuing = player.scrub.dir === dir;
     player.scrub.dir = dir;
     player.scrub.taps = continuing ? player.scrub.taps + 1 : 1;
-    player.values.forward_rewind += dir * 10;
+    var played = player.getPlayed();
+    var before = played + player.values.forward_rewind;
+    var after = player.clampSeek(before + dir * 10);
+    player.values.forward_rewind = after - played;
+    video.showSeekAmount(after - before);
     player.state = dir > 0 ? player.states.FORWARD : player.states.REWIND;
     callback(player.values.forward_rewind);
     if (player.scrub.taps >= 3) {
@@ -377,6 +381,7 @@ window.player = {
       var clamped = player.clampSeek(next);
       var hitEnd = clamped !== next;
       player.getVideo().currentTime = clamped;
+      video.showSeekAmount(clamped - played);
       player.values.forward_rewind = 0;
       callback(0);
       if (video.showOSD) {

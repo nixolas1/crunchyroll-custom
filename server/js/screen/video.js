@@ -332,7 +332,7 @@ window.video = {
           </div>
         </div>
         <div class="progress">
-          <div id="time">00:00:00</div>
+          <div class="elapsed"><div id="time">00:00:00</div><span class="seek-amount" hidden></span></div>
           <div class="bar">
             <div id="played">
               <div class="preview">
@@ -437,6 +437,7 @@ window.video = {
   },
 
   finishDestroy: function () {
+    video.clearSeekAmount();
     clearTimeout(video.timers.skipPrompt);
     clearTimeout(video.timers.pulse);
     clearTimeout(video.timers.spinner);
@@ -631,6 +632,7 @@ window.video = {
   },
 
   play: function (item, noplay) {
+    video.clearSeekAmount();
     var fromNext = !!video.handoffNext;
     video.handoffNext = false;
     var request = (video.playRequest || 0) + 1;
@@ -1865,6 +1867,31 @@ window.video = {
     video.userPaused =
       player.state === player.states.PAUSED && !video.settings.open;
     video.syncCenter();
+  },
+
+  seekTotal: 0,
+  seekStamp: null,
+
+  clearSeekAmount: function () {
+    clearTimeout(video.timers.seekAmount);
+    video.seekStamp = null;
+    video.seekTotal = 0;
+    var badge = document.querySelector("#video-screen .seek-amount");
+    if (badge) badge.hidden = true;
+  },
+
+  showSeekAmount: function (seconds) {
+    var badge = document.querySelector("#video-screen .seek-amount");
+    if (!badge || !isFinite(seconds)) return;
+    var now = performance.now();
+    if (video.seekStamp === null || now - video.seekStamp >= 1000) video.seekTotal = 0;
+    video.seekStamp = now;
+    video.seekTotal += seconds;
+    var total = Math.round(video.seekTotal);
+    badge.textContent = (total > 0 ? "+" : total < 0 ? "−" : "") + Math.abs(total) + " s";
+    badge.hidden = false;
+    clearTimeout(video.timers.seekAmount);
+    video.timers.seekAmount = setTimeout(video.clearSeekAmount, 1000);
   },
 
   startHistory: function () {
