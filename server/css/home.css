@@ -37,7 +37,6 @@ body {
   height: 50vh;
   position: relative;
   overflow: hidden;
-  transition: height var(--fade-duration) var(--nav-ease);
 }
 
 #home-screen .content .details.full {
@@ -158,7 +157,6 @@ body:not(.home_details-screen):not(.home_episodes-screen)
 
 #home-screen .content .details .background img.banner-layer {
   opacity: 0;
-  transition: opacity var(--fade-duration) ease;
 }
 
 #home-screen .content .details .background img.banner-layer.shown {
@@ -188,7 +186,7 @@ body:not(.home_details-screen):not(.home_episodes-screen)
   right: auto;
   bottom: 0;
   left: 0;
-  width: 103%;
+  width: 100%;
   height: auto;
   max-width: none;
   max-height: none;
@@ -196,25 +194,6 @@ body:not(.home_details-screen):not(.home_episodes-screen)
   margin: auto 0;
   object-fit: contain;
   object-position: center center;
-  transform: translate3d(0, 0, 0);
-}
-
-body:not(.home_details-screen):not(.home_episodes-screen)
-  #home-screen
-  .content
-  .details
-  .background
-  img.banner-layer.shown {
-  animation: hero-shift-right 6.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
-}
-
-@keyframes hero-shift-right {
-  from {
-    transform: translate3d(-2%, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
 }
 
 #home-screen .content .details .info {
@@ -480,79 +459,6 @@ body:not(.home_details-screen):not(.home_episodes-screen)
 
 #home-screen .content .details .info .buttons a.is-hidden {
   display: none;
-}
-
-#home-screen .hero-dots {
-  position: absolute;
-  right: var(--space-safe-x);
-  bottom: 28px;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-}
-
-#home-screen .content .details:not(.full) .hero-dots,
-#home-screen .hero-dots.is-hidden,
-.home_details-screen #home-screen .hero-dots,
-.home_episodes-screen #home-screen .hero-dots {
-  display: none;
-}
-
-#home-screen .hero-dots .dot {
-  width: 30px;
-  height: 4px;
-  margin-left: 7px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.22);
-  overflow: hidden;
-  position: relative;
-}
-
-#home-screen .hero-dots .dot:first-child {
-  margin-left: 0;
-}
-
-#home-screen .hero-dots .dot.on {
-  width: 58px;
-  background: rgba(255, 255, 255, 0.28);
-}
-
-#home-screen .hero-dots .dot.on::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 100%;
-  background: #fff;
-  transform-origin: left center;
-  animation: hero-dot-fill var(--hero-hold, 8s) linear forwards;
-}
-
-@keyframes hero-dot-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body:not(.home_details-screen):not(.home_episodes-screen)
-    #home-screen
-    .content
-    .details
-    .background
-    img.banner-layer.shown {
-    animation: none;
-    transform: none;
-  }
-
-  #home-screen .hero-dots .dot.on::after {
-    animation: none;
-    transform: none;
-  }
 }
 
 #home-screen .content .row .row-content .item {

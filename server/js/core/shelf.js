@@ -64,6 +64,13 @@ window.shelf = {
     if (!bg) {
       return;
     }
+    if (root.id === home.id) {
+      var image = bg.querySelector("img");
+      if (image && item.background && image.getAttribute("src") !== item.background) {
+        image.src = item.background;
+      }
+      return;
+    }
     var images = bg.querySelectorAll("img");
     if (images.length < 2) {
       var extra = document.createElement("img");

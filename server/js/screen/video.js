@@ -462,15 +462,6 @@ window.video = {
     video.lastTime = null;
     clearInterval(video.timers.history.object);
     main.state = video.previous;
-    if (
-      main.state === home.id &&
-      window.home &&
-      home.position === 0 &&
-      home.armSlide &&
-      document.getElementById(home.id)
-    ) {
-      home.armSlide();
-    }
     document.body.removeChild(document.getElementById(video.id));
     $(`#${home.id}`).show();
     video.next.episode = null;

@@ -92,7 +92,6 @@ window.menu = {
     }
     document.body.appendChild(node);
     main.state = screen.id;
-    if (screen === home) home.armSlide();
     return true;
   },
 
@@ -228,7 +227,6 @@ window.menu = {
           var next = window[menu.options[current].id];
           var node = document.getElementById(old.id);
           if (node) {
-            if (old === home) home.stopCarousel();
             if (old === search) clearTimeout(search.timer);
             menu.cached[old.id] = node.parentNode.removeChild(node);
           }

@@ -4,10 +4,6 @@ window.home = {
     main: NaN,
   },
   position: 0,
-  slides: [],
-  slideIndex: 0,
-  slideTimer: null,
-  slideHold: 8000,
   saved: false,
   watchToken: 0,
   fromCategory: {
@@ -46,7 +42,6 @@ window.home = {
       <div class="details full">
         <div class="background">
           <img class="banner-layer shown" src="${home.data.main.banner.background}" alt="">
-          <img class="banner-layer" alt="">
         </div>
         <div class="info">
           <div class="title resize"><span>${home.data.main.banner.title}</span></div>
@@ -66,7 +61,6 @@ window.home = {
             )}">${home.iconSave}</a>
           </div>
         </div>
-        <div class="hero-dots" aria-hidden="true"></div>
       </div>
       <div class="rows">
         <div class="rows-track">
@@ -88,13 +82,10 @@ window.home = {
 
     main.state = home.id;
     try {
-      home.slides = home.collectSlides();
-      home.slideIndex = 0;
-      home.watchId = (home.slides[0] && home.slides[0].id) || "";
-      home.applyCopy(home.slides[0] || home.data.main.banner);
-      home.paintDots();
-      home.syncSave(home.slides[0] || home.data.main.banner);
-      home.armSlide();
+      var banner = home.data.main.banner;
+      home.watchId = banner.id || "";
+      home.applyCopy(banner);
+      home.syncSave(banner);
     } catch (error) {
       console.log(error);
     }
@@ -102,10 +93,7 @@ window.home = {
   },
 
   destroy: function () {
-    home.stopCarousel();
     home.position = 0;
-    home.slides = [];
-    home.slideIndex = 0;
     document.body.removeChild(document.getElementById(home.id));
   },
 
@@ -127,7 +115,6 @@ window.home = {
 
   show_details: function () {
     if (home.position > 0) {
-      home.stopCarousel();
       var item =
         home.data.main.lists[home.position - 1].items[
           $(".row-content")[home.position - 1].slick.currentSlide
@@ -136,144 +123,9 @@ window.home = {
       home.applyCopy(item);
       return;
     }
-    if (!home.slides || !home.slides.length) {
-      home.slides = home.collectSlides();
-      home.slideIndex = 0;
-    }
-    home.showSlide(home.slideIndex || 0);
-  },
-
-  currentSlide: function () {
-    var slides = home.slides || [];
-    if (!slides.length) {
-      return home.data.main && home.data.main.banner;
-    }
-    return slides[home.slideIndex] || slides[0];
-  },
-
-  collectSlides: function () {
-    var slides = [];
-    var seen = {};
-    var push = function (item, allowPlaceholder) {
-      if (!item || !item.background || !item.title) {
-        return;
-      }
-      if (
-        !allowPlaceholder &&
-        String(item.background).indexOf("dummyimage.com") !== -1
-      ) {
-        return;
-      }
-      var key = item.id || item.title;
-      if (seen[key]) {
-        return;
-      }
-      seen[key] = true;
-      slides.push(item);
-    };
-    var main = home.data.main;
-    if (!main) {
-      return slides;
-    }
-    push(main.banner, true);
-    var lists = main.lists || [];
-    var i;
-    var j;
-    for (i = 0; i < lists.length && slides.length < 3; i++) {
-      var preferred = lists[i].items || [];
-      for (j = 0; j < preferred.length && slides.length < 3; j++) {
-        var series = preferred[j];
-        if (
-          !series ||
-          series.display === "episode" ||
-          series.type === "episode" ||
-          series.type === "movie"
-        ) {
-          continue;
-        }
-        push(series, false);
-      }
-    }
-    if (slides.length < 2) {
-      for (i = 0; i < lists.length && slides.length < 3; i++) {
-        var extras = lists[i].items || [];
-        for (j = 0; j < extras.length && slides.length < 3; j++) {
-          push(extras[j], false);
-        }
-      }
-    }
-    return slides;
-  },
-
-  showSlide: function (index) {
-    var slides = home.slides || [];
-    if (!slides.length) {
-      return;
-    }
-    var next = ((index % slides.length) + slides.length) % slides.length;
-    home.slideIndex = next;
-    var item = slides[next];
-    var root = document.getElementById(home.id);
-    if (window.shelf && root) {
-      shelf.swapBanner(root, item);
-    }
-    home.applyCopy(item);
-    if (item.id !== home.watchId) {
-      home.watchId = item.id || "";
-      home.syncSave(item);
-    }
-    home.paintDots();
-    home.armSlide();
-  },
-
-  armSlide: function () {
-    home.stopCarousel();
-    if (!home.slides || home.slides.length < 2 || home.position !== 0) {
-      return;
-    }
-    if (!document.getElementById(home.id)) {
-      return;
-    }
-    home.slideTimer = setTimeout(function () {
-      home.slideTimer = null;
-      if (!document.getElementById(home.id) || home.position !== 0) {
-        return;
-      }
-      if (main.state !== home.id) {
-        home.armSlide();
-        return;
-      }
-      home.showSlide(home.slideIndex + 1);
-    }, home.slideHold);
-  },
-
-  stopCarousel: function () {
-    if (home.slideTimer) {
-      clearTimeout(home.slideTimer);
-      home.slideTimer = null;
-    }
-  },
-
-  paintDots: function () {
-    var row = document.querySelector("#" + home.id + " .hero-dots");
-    if (!row) {
-      return;
-    }
-    var count = (home.slides || []).length;
-    row.innerHTML = "";
-    if (count < 2) {
-      row.classList.add("is-hidden");
-      return;
-    }
-    row.classList.remove("is-hidden");
-    row.style.setProperty("--hero-hold", home.slideHold / 1000 + "s");
-    var active = home.slideIndex || 0;
-    var i;
-    for (i = 0; i < count; i++) {
-      var dot = document.createElement("span");
-      dot.className = "dot" + (i === active ? " on" : "");
-      row.appendChild(dot);
-    }
+    var banner = home.data.main.banner;
+    shelf.swapBanner(document.getElementById(home.id), banner);
+    home.applyCopy(banner);
   },
 
   focusPlay: function () {
@@ -305,7 +157,7 @@ window.home = {
       return false;
     }
     if (action === "save") {
-      var item = home.currentSlide();
+      var item = home.data.main.banner;
       if (!item || !item.id) {
         return false;
       }
@@ -658,7 +510,6 @@ window.home = {
     if (!item) {
       return;
     }
-    home.stopCarousel();
     if (item.type === "movie") {
       home_details.init(item);
       return;
@@ -829,7 +680,7 @@ window.home = {
             ? home.data.main.lists[home.position - 1].items[
                 $(".row-content")[home.position - 1].slick.currentSlide
               ]
-            : home.currentSlide();
+            : home.data.main.banner;
         if (home.position > 0) {
           home_details.init(item);
           break;

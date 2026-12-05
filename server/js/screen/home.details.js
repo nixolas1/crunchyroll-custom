@@ -14,9 +14,6 @@ window.home_details = {
   },
 
   init: function (item, init, destroy) {
-    if (window.home && home.stopCarousel) {
-      home.stopCarousel();
-    }
     home_details.callbacks.init = init;
     home_details.callbacks.destroy = destroy;
     home_details.callbacks.init && home_details.callbacks.init(item);
