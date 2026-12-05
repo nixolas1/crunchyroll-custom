@@ -43,6 +43,10 @@ body {
   height: 80vh;
 }
 
+body:not(.home_details-screen) #home-screen .content > .details.full {
+  height: 72vh;
+}
+
 #home-screen .content .details .background {
   position: absolute;
   right: 0;
@@ -589,9 +593,7 @@ body:not(.home_details-screen):not(.home_episodes-screen)
 
 #home-screen .content .row .row-content.selected .slick-current .poster {
   transform: scale(var(--focus-scale));
-  outline: var(--focus-ring-width) solid var(--color-focus);
-  outline-offset: var(--focus-ring-offset);
-  box-shadow: var(--focus-glow);
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus);
 }
 
 #home-screen .content .row .row-title {

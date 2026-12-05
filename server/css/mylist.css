@@ -158,9 +158,7 @@
 
 #mylist-screen .content .row.selected .row-content .slick-current .poster {
   transform: scale(var(--focus-scale));
-  outline: var(--focus-ring-width) solid var(--color-focus);
-  outline-offset: var(--focus-ring-offset);
-  box-shadow: var(--focus-glow);
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus);
 }
 
 #mylist-screen .content .row .row-content.fixed-error {
